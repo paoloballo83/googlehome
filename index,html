@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home · Paolo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600&family=Barlow+Condensed:wght@300;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#0b1220; --bg2:#0f1d33; --card:rgba(255,255,255,0.06); --card-h:rgba(255,255,255,0.11);
+    --line:rgba(255,255,255,0.10); --txt:#eef3fa; --muted:#93a4bd; --accent:#4da3ff; --accent2:#ff8a3d;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Barlow',sans-serif;color:var(--txt);
+    background:radial-gradient(ellipse at 20% 0%,#16325a 0%,transparent 55%),
+               radial-gradient(ellipse at 90% 100%,#2a1a10 0%,transparent 50%),
+               linear-gradient(160deg,var(--bg1),var(--bg2));
+    background-attachment:fixed;
+    display:flex;flex-direction:column;min-height:100vh;overflow-x:hidden;
+  }
+  .top{display:flex;justify-content:space-between;align-items:center;padding:18px 28px}
+  .meteo{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--muted)}
+  .meteo .ico{font-size:30px}
+  .meteo .t{font-family:'Barlow Condensed';font-size:30px;color:var(--txt);font-weight:500}
+  .gear{background:none;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:14px;font-family:inherit}
+  .gear:hover{background:var(--card-h);color:var(--txt)}
+
+  main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 20px 40px}
+  .ora{font-family:'Barlow Condensed';font-weight:300;font-size:clamp(80px,14vw,150px);line-height:1;letter-spacing:2px}
+  .data{font-size:18px;color:var(--muted);margin-top:6px;text-transform:capitalize}
+  .saluto{font-size:clamp(22px,3vw,30px);font-weight:300;margin:18px 0 28px}
+  .saluto b{font-weight:600;color:var(--accent2)}
+
+  form.cerca{width:100%;max-width:620px;position:relative}
+  form.cerca input{
+    width:100%;height:56px;border-radius:28px;border:1px solid var(--line);
+    background:rgba(255,255,255,0.08);color:var(--txt);font-size:17px;font-family:inherit;
+    padding:0 56px 0 54px;outline:none;transition:.2s;
+  }
+  form.cerca input::placeholder{color:var(--muted)}
+  form.cerca input:focus{background:rgba(255,255,255,0.13);border-color:var(--accent);box-shadow:0 0 0 4px rgba(77,163,255,.15)}
+  form.cerca .g{position:absolute;left:20px;top:50%;transform:translateY(-50%);font-weight:600;font-size:20px;
+    background:linear-gradient(90deg,#4285f4,#ea4335,#fbbc05,#34a853);-webkit-background-clip:text;color:transparent}
+  form.cerca button{position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:50%;border:none;background:var(--accent);color:#fff;font-size:18px;cursor:pointer}
+
+  .links{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:14px;width:100%;max-width:820px;margin-top:38px}
+  .link{
+    display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 8px;border-radius:16px;
+    background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--txt);transition:.18s;
+  }
+  .link:hover{background:var(--card-h);transform:translateY(-3px)}
+  .link .tile{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px}
+  .link span{font-size:14px;text-align:center;line-height:1.2}
+
+  .ticker{border-top:1px solid var(--line);background:rgba(0,0,0,0.35);display:flex;align-items:center;height:48px;overflow:hidden}
+  .ticker .lab{flex-shrink:0;height:100%;display:flex;align-items:center;padding:0 18px;background:#ffd400;color:#111;
+    font-family:'Barlow Condensed';font-weight:600;font-size:18px;letter-spacing:.5px;z-index:2}
+  .ticker .wrap{flex:1;overflow:hidden;position:relative;height:100%}
+  .ticker .track{position:absolute;white-space:nowrap;top:0;height:100%;display:flex;align-items:center;will-change:transform}
+  .ticker .track a{color:var(--txt);text-decoration:none;font-size:16px;margin-right:56px}
+  .ticker .track a:hover{color:#ffd400}
+  .ticker .track a::before{content:"●";color:#ffd400;font-size:9px;margin-right:12px;vertical-align:middle}
+  .ticker .track .ora-n{color:var(--muted);font-size:13px;margin-right:8px}
+
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .modal.on{display:flex}
+  .box{background:#132339;border:1px solid var(--line);border-radius:18px;width:100%;max-width:560px;max-height:88vh;overflow:auto;padding:22px}
+  .box h2{font-family:'Barlow Condensed';font-weight:500;font-size:26px;margin-bottom:14px}
+  .box h3{font-size:15px;color:var(--muted);font-weight:500;margin:18px 0 8px}
+  .box input{background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:9px 10px;font-family:inherit;font-size:14px;outline:none}
+  .box input:focus{border-color:var(--accent)}
+  .riga{display:grid;grid-template-columns:52px 1fr 1.6fr 36px;gap:6px;margin-bottom:6px}
+  .riga input{width:100%}
+  .btn{background:var(--card-h);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:9px 14px;cursor:pointer;font-family:inherit;font-size:14px}
+  .btn:hover{background:rgba(255,255,255,.18)}
+  .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+  .del{background:rgba(255,80,80,.15);border:1px solid rgba(255,80,80,.3);color:#ff8f8f;border-radius:8px;cursor:pointer}
+  .azioni{display:flex;justify-content:space-between;gap:8px;margin-top:20px;flex-wrap:wrap}
+  .nota{font-size:12px;color:var(--muted);margin-top:6px}
+
+  @media(max-width:600px){
+    .top{padding:14px 16px}
+    .links{grid-template-columns:repeat(3,1fr);gap:10px}
+    .riga{grid-template-columns:44px 1fr 36px}
+    .riga input.u{grid-column:1/3}
+  }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="meteo" id="meteo"><span class="ico">⛅</span><span>Meteo in caricamento…</span></div>
+  <button class="gear" id="apriImp">⚙ Impostazioni</button>
+</div>
+
+<main>
+  <div class="ora" id="ora">--:--</div>
+  <div class="data" id="data"></div>
+  <div class="saluto" id="saluto"></div>
+
+  <form class="cerca" action="https://www.google.com/search" method="get">
+    <span class="g">G</span>
+    <input type="text" name="q" placeholder="Cerca con Google o scrivi un indirizzo" autocomplete="off" autofocus>
+    <button type="submit" aria-label="Cerca">➜</button>
+  </form>
+
+  <div class="links" id="links"></div>
+</main>
+
+<div class="ticker">
+  <div class="lab">IL POST</div>
+  <div class="wrap"><div class="track" id="track"><span style="color:var(--muted)">Carico le notizie…</span></div></div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <h2>Impostazioni</h2>
+    <h3>Nome per il saluto</h3>
+    <input id="impNome" style="width:100%">
+    <h3>Città per il meteo</h3>
+    <div style="display:flex;gap:6px">
+      <input id="impCitta" style="flex:1" placeholder="Esempio: Macerata">
+      <button class="btn" id="cercaCitta">Imposta</button>
+    </div>
+    <div class="nota" id="cittaNota"></div>
+    <h3>Collegamenti</h3>
+    <div id="impLinks"></div>
+    <button class="btn" id="addLink">+ Aggiungi collegamento</button>
+    <div class="nota">Icona: puoi mettere un'emoji o una lettera.</div>
+    <div class="azioni">
+      <button class="btn" id="ripristina">Ripristina predefiniti</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn" id="chiudiImp">Annulla</button>
+        <button class="btn pri" id="salvaImp">Salva</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const COLORI=['#1e5fa8','#d9622b','#2b9a6a','#7a4fd1','#c2385a','#1f8fa8','#b8862b','#4a6a8a'];
+const PREDEFINITI=[
+  {n:'HUB Crocioni',u:'https://paoloballo83.github.io/HUBcrocioni/',i:'🏗️'},
+  {n:'Gmail ditta',u:'https://mail.google.com/mail/u/?authuser=crocioniedilizia@gmail.com',i:'✉️'},
+  {n:'WhatsApp Web',u:'https://web.whatsapp.com/',i:'💬'},
+  {n:'Google Drive',u:'https://drive.google.com/',i:'📁'},
+  {n:'Calendario',u:'https://calendar.google.com/',i:'📅'},
+  {n:'Claude',u:'https://claude.ai/',i:'✳️'},
+  {n:'Gemini',u:'https://gemini.google.com/?hl=it',i:'✨'},
+  {n:'Traduttore',u:'https://translate.google.it/?hl=it&sl=en&tl=it&op=translate',i:'🌐'},
+  {n:'EdilConnect',u:'https://www.congruitanazionale.it/Home/EdilConnect',i:'👷'},
+  {n:'Congruità Sisma',u:'https://www.congruita.it/verificaCongruitaSisma/login.jsf',i:'✅'},
+  {n:'GEDISI Sisma 2016',u:'https://gedisi.sisma2016.gov.it/s/',i:'🏚️'},
+  {n:'RENTRI FIR',u:'https://operatori.rentri.gov.it/reserved/emissione-fir',i:'♻️'}
+];
+const DEF={nome:'Paolo',citta:'Ancona',lat:43.6158,lon:13.5189,links:PREDEFINITI};
+
+function carica(){try{const s=JSON.parse(localStorage.getItem('homePaolo3'));return s?Object.assign({},DEF,s):JSON.parse(JSON.stringify(DEF));}catch(e){return JSON.parse(JSON.stringify(DEF));}}
+function salva(){try{localStorage.setItem('homePaolo3',JSON.stringify(cfg));}catch(e){}}
+let cfg=carica();
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function aggiornaOra(){
+  const d=new Date();
+  document.getElementById('ora').textContent=d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('data').textContent=d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const h=d.getHours();
+  const s=h>=5&&h<13?'Buongiorno':h>=13&&h<18?'Buon pomeriggio':'Buonasera';
+  document.getElementById('saluto').innerHTML=s+', <b>'+esc(cfg.nome)+'</b>';
+}
+
+function disegnaLinks(){
+  document.getElementById('links').innerHTML=cfg.links.map((l,k)=>
+    '<a class="link" href="'+esc(l.u)+'"><div class="tile" style="background:'+COLORI[k%COLORI.length]+'33;border:1px solid '+COLORI[k%COLORI.length]+'66">'+esc(l.i||l.n.charAt(0))+'</div><span>'+esc(l.n)+'</span></a>'
+  ).join('');
+}
+
+const METEO={0:['☀️','Sereno'],1:['🌤️','Poco nuvoloso'],2:['⛅','Parz. nuvoloso'],3:['☁️','Coperto'],45:['🌫️','Nebbia'],48:['🌫️','Nebbia'],
+51:['🌦️','Pioviggine'],53:['🌦️','Pioviggine'],55:['🌦️','Pioviggine'],61:['🌧️','Pioggia debole'],63:['🌧️','Pioggia'],65:['🌧️','Pioggia forte'],
+66:['🌧️','Pioggia gelata'],67:['🌧️','Pioggia gelata'],71:['🌨️','Neve debole'],73:['🌨️','Neve'],75:['❄️','Neve forte'],77:['🌨️','Nevischio'],
+80:['🌦️','Rovesci'],81:['🌧️','Rovesci'],82:['⛈️','Rovesci forti'],85:['🌨️','Rovesci di neve'],86:['❄️','Rovesci di neve'],95:['⛈️','Temporale'],96:['⛈️','Temporale'],99:['⛈️','Temporale']};
+async function aggiornaMeteo(){
+  try{
+    const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+cfg.lat+'&longitude='+cfg.lon+'&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FRome&forecast_days=1');
+    const j=await r.json();
+    const m=METEO[j.current.weather_code]||['🌡️',''];
+    document.getElementById('meteo').innerHTML='<span class="ico">'+m[0]+'</span><span class="t">'+Math.round(j.current.temperature_2m)+'°</span><span>'+esc(cfg.citta)+' · '+m[1]+'<br>Min '+Math.round(j.daily.temperature_2m_min[0])+'° · Max '+Math.round(j.daily.temperature_2m_max[0])+'° · Pioggia '+(j.daily.precipitation_probability_max[0]??0)+'% · Vento '+Math.round(j.current.wind_speed_10m)+' km/h</span>';
+  }catch(e){document.getElementById('meteo').innerHTML='<span class="ico">🌡️</span><span>Meteo non disponibile</span>';}
+}
+
+const FEED='https://www.ilpost.it/feed/';
+async function prendiNotizie(){
+  try{
+    const r=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(FEED));
+    const j=await r.json();
+    if(j.status==='ok'&&j.items&&j.items.length) return j.items.map(x=>({t:x.title,l:x.link,d:x.pubDate}));
+    throw 0;
+  }catch(e){
+    const r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(FEED));
+    const x=new DOMParser().parseFromString(await r.text(),'text/xml');
+    return [...x.querySelectorAll('item')].map(i=>({t:i.querySelector('title')?.textContent||'',l:i.querySelector('link')?.textContent||'',d:i.querySelector('pubDate')?.textContent||''}));
+  }
+}
+let anim=null;
+async function aggiornaNotizie(){
+  const track=document.getElementById('track');
+  try{
+    const n=(await prendiNotizie()).slice(0,25);
+    if(!n.length) throw 0;
+    const html=n.map(x=>{
+      const d=new Date(String(x.d).replace(' ','T'));
+      const o=isNaN(d)?'':d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+      return '<a href="'+esc(x.l)+'" target="_blank" rel="noopener"><span class="ora-n">'+o+'</span>'+esc(x.t)+'</a>';
+    }).join('');
+    track.innerHTML=html+html;
+    avviaScorrimento();
+  }catch(e){track.innerHTML='<span style="color:var(--muted)">Notizie del Post non disponibili al momento. Riprovo tra poco.</span>';}
+}
+function avviaScorrimento(){
+  const track=document.getElementById('track');
+  if(anim) anim.cancel();
+  const meta=track.scrollWidth/2;
+  const durata=meta/70*1000;
+  anim=track.animate([{transform:'translateX(0)'},{transform:'translateX(-'+meta+'px)'}],{duration:durata,iterations:Infinity});
+  track.onmouseenter=()=>anim.pause();
+  track.onmouseleave=()=>anim.play();
+}
+
+const modal=document.getElementById('modal');
+let bozza=null;
+function disegnaImpLinks(){
+  document.getElementById('impLinks').innerHTML=bozza.links.map((l,k)=>
+    '<div class="riga"><input data-k="'+k+'" data-c="i" value="'+esc(l.i||'')+'" maxlength="4" style="text-align:center"><input data-k="'+k+'" data-c="n" value="'+esc(l.n)+'" placeholder="Nome"><input class="u" data-k="'+k+'" data-c="u" value="'+esc(l.u)+'" placeholder="https://..."><button class="del" data-del="'+k+'" aria-label="Elimina">✕</button></div>'
+  ).join('');
+}
+document.getElementById('impLinks').addEventListener('input',e=>{const k=e.target.dataset.k,c=e.target.dataset.c;if(k!==undefined)bozza.links[k][c]=e.target.value;});
+document.getElementById('impLinks').addEventListener('click',e=>{const k=e.target.dataset.del;if(k!==undefined&&confirm('Eliminare "'+bozza.links[k].n+'"?')){bozza.links.splice(k,1);disegnaImpLinks();}});
+document.getElementById('apriImp').onclick=()=>{
+  bozza=JSON.parse(JSON.stringify(cfg));
+  document.getElementById('impNome').value=bozza.nome;
+  document.getElementById('impCitta').value=bozza.citta;
+  document.getElementById('cittaNota').textContent='Attuale: '+bozza.citta;
+  disegnaImpLinks();modal.classList.add('on');
+};
+document.getElementById('chiudiImp').onclick=()=>modal.classList.remove('on');
+modal.onclick=e=>{if(e.target===modal)modal.classList.remove('on');};
+document.getElementById('addLink').onclick=()=>{bozza.links.push({n:'',u:'https://',i:''});disegnaImpLinks();};
+document.getElementById('cercaCitta').onclick=async()=>{
+  const q=document.getElementById('impCitta').value.trim();const nota=document.getElementById('cittaNota');
+  if(!q){nota.textContent='Scrivi il nome di una città.';return;}
+  nota.textContent='Cerco…';
+  try{
+    const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=it&country_code=IT&name='+encodeURIComponent(q));
+    const j=await r.json();
+    if(!j.results||!j.results.length){nota.textContent='Città non trovata.';return;}
+    const c=j.results[0];bozza.citta=c.name;bozza.lat=c.latitude;bozza.lon=c.longitude;
+    nota.textContent='Trovata: '+c.name+(c.admin2?' ('+c.admin2+')':'')+'. Premi Salva.';
+  }catch(e){nota.textContent='Errore di connessione.';}
+};
+document.getElementById('ripristina').onclick=()=>{if(confirm('Ripristinare i collegamenti predefiniti?')){bozza.links=JSON.parse(JSON.stringify(PREDEFINITI));disegnaImpLinks();}};
+document.getElementById('salvaImp').onclick=()=>{
+  bozza.nome=document.getElementById('impNome').value.trim()||'Paolo';
+  bozza.links=bozza.links.filter(l=>l.n.trim()&&l.u.trim().length>8);
+  cfg=bozza;salva();aggiornaOra();disegnaLinks();aggiornaMeteo();modal.classList.remove('on');
+};
+
+aggiornaOra();setInterval(aggiornaOra,1000*10);
+disegnaLinks();
+aggiornaMeteo();setInterval(aggiornaMeteo,1000*60*20);
+aggiornaNotizie();setInterval(aggiornaNotizie,1000*60*15);
+window.addEventListener('resize',()=>{if(anim)avviaScorrimento();});
+</script>
+</body>
+</html>
